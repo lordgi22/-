@@ -1,0 +1,282 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <string>
+#include "BStree.h"
+using namespace std;
+namespace Trees {
+    //конструктор базовый
+    BSTree::BSTree() {
+        root = nullptr; // базовое значение узла-корня при нулевом дереве
+    }
+    //функция добавления
+    void BSTree::insert(int value) {
+        Node* newNode = new Node;
+        newNode->data = value;
+        newNode->left = nullptr;
+        newNode->right = nullptr;
+        if (root == nullptr) {
+            root = newNode;
+        }
+        else {
+            Node* temp = root;
+            while (true) {
+                if (newNode->data > temp->data) {
+                    if (temp->right == nullptr) {
+                        temp->right = newNode;
+                        return;
+                    }
+                    else {
+                        temp = temp->right;
+                    }
+                }
+                else if (newNode->data < temp->data) {
+                    if (temp->left == nullptr) {
+                        temp->left = newNode;
+                        return;
+                    }
+                    else {
+                        temp = temp->left;
+                    }
+                }
+                else {
+                    delete newNode;
+                    return;
+                }
+
+            }
+        }
+    }
+    //функия поиска
+    bool BSTree::search(int value) {
+        Node* temp = root;
+        while (temp != nullptr) {
+            if (temp->data == value) {
+                return true;
+            }
+            else{
+                if (temp->data < value) {
+                    temp = temp->right;
+                }
+                else if (temp->data > value) {
+                    temp = temp->left;
+                }
+            }
+            
+        }
+        return false;
+    }
+    //обход корень-лево-право
+    void BSTree::preorderRecurs(Node* node) {
+        if (node == nullptr) {
+            return;
+        }
+        cout << node->data << " ";
+        preorderRecurs(node->left);
+        preorderRecurs(node->right);
+    }
+    void BSTree::preorder() {
+        preorderRecurs(root);
+    }
+    //обход лево-корень-право
+    void BSTree::inorderRecurs(Node* node) {
+        if (node == nullptr) {
+            return;
+        }
+        inorderRecurs(node->left);
+        cout << node->data << " ";
+        inorderRecurs(node->right);
+    }
+    void BSTree::inorder() {
+        inorderRecurs(root);
+    }
+    //обход лево-право-корень
+    void BSTree::postorderRecurs(Node* node) {
+        if (node == nullptr) {
+            return;
+        }
+        postorderRecurs(node->left);
+        postorderRecurs(node->right);
+        cout << node->data << " ";
+    }
+    void BSTree::postorder() {
+        postorderRecurs(root);
+    }
+    //удаление дерева
+    void BSTree::clearRecurs(Node* node) {//postorder
+        if (node == nullptr) {
+            return;
+        }
+        clearRecurs(node->left);
+        clearRecurs(node->right);
+        delete node;
+    }
+    void BSTree::clear() {
+        clearRecurs(root);
+        root = nullptr;
+    }
+    //удаление элемента
+    Node* BSTree::removeRecurs(Node* node, int value) {
+        if (node == nullptr) {
+            return nullptr;
+        }
+        else if (value < node->data) {
+            node->left = removeRecurs(node->left, value);
+        }
+        else if (value > node->data) {
+            node->right = removeRecurs(node->right,value);
+        }
+        else {
+            //если это лист
+            if (node->left == nullptr && node->right == nullptr) {
+                delete node;
+                return nullptr;
+            }
+            //если один потомок
+            else if ((node->left != nullptr || node->right != nullptr) && not(node->left != nullptr && node->right != nullptr)) {
+                //если правый потомок
+                if (node->left == nullptr && node->right != nullptr) {
+                    Node* temp = node;
+                    node = node->right;
+                    delete temp;
+                }
+                //если левый потомок
+                else if (node->left != nullptr && node->right == nullptr) {
+                    Node* temp = node;
+                    node = node->left;
+                    delete temp;
+                }
+            }
+            //если два потомка
+            else if (node->left != nullptr && node->right != nullptr) {
+                Node* temp = node->right;
+                while (temp->left != nullptr) {
+                    temp = temp->left;
+                }
+                node->data = temp->data;
+                node->right = removeRecurs(node->right, temp->data);
+            }
+
+        }
+        return node;
+    }
+    void BSTree::remove(int value) {
+        root = removeRecurs(root,value);
+    }
+    //конструктор копирования
+    Node* BSTree::copyRecurs(Node* node) {
+        if (node == nullptr) {
+            return nullptr;
+        }
+        Node* newNode = new Node;
+        newNode->data = node->data;
+        newNode->left = copyRecurs(node->left);
+        newNode->right = copyRecurs(node->right);
+        return newNode;
+    }
+    BSTree::BSTree(const BSTree& other) {
+        root = copyRecurs(other.root);
+    }
+    //конструктор перемещения
+    BSTree::BSTree(BSTree&& other) {
+        root = other.root;
+        other.root = nullptr;
+    }
+    //прегрузка присваивания
+    BSTree& BSTree::operator=(const BSTree& other) {
+        if (this == &other) {
+            return *this;
+        }
+        else {
+            this->clear();
+            root = copyRecurs(other.root);
+            return *this;
+        }
+    }
+    // вывод
+    void BSTree::printTree(Node* node, std::ostream& out, int depth, char s) const {//на 90 градуосв ==> сначала правое
+        if (node == nullptr) {
+            return;
+        }
+        printTree(node->right, out,depth + 1,'/');
+        for (int i = 0; i < depth * 4;i++) {
+            out << " ";
+        }
+        if (depth != 0) {
+            out << s << "-- ";
+        }
+        out << node->data << endl;
+        printTree(node->left, out, depth + 1,'\\');
+   
+
+    }
+    //запись из файла
+    void BSTree::loadFromFile(const string& filename) {
+        ifstream fin;
+        fin.open(filename);
+        if (!fin) {
+            cout << "File is not exist!" << endl;
+            return;
+        }
+        clear();
+        int value;
+        while (fin >> value) {
+            insert(value);
+        }
+        fin.close();
+    }
+    //сохраненеи файла
+    void BSTree::saveRecurs(Node* node, ofstream& fout) const{
+        if (node == nullptr) {
+            return;
+        }
+        fout << node->data << endl;
+        saveRecurs(node->left, fout);
+        saveRecurs(node->right, fout);
+
+    }
+    void BSTree::saveTofile(const string& filename) const  {
+        ofstream fout;
+        fout.open(filename);
+        if (!fout) {
+            cout << "File is not exist" << endl;
+            return;
+        }
+        saveRecurs(root, fout);
+        fout.close();
+
+    }
+    //перегрузка оператора <<
+    ostream& operator<<(ostream& out,  const BSTree& tree)  {
+        int depth = 0;
+        if (tree.root == nullptr) {
+            out << "Дерево пустое!" << endl;
+            return out;
+        }
+        tree.printTree(tree.root, out, depth,' ');
+        return out;
+    }
+    //объединение деревьев
+    void BSTree::combineRecurs(Node* node) {
+        if (node == nullptr) {
+            return;
+        }
+        insert(node->data);
+        combineRecurs(node->left);
+        combineRecurs(node->right);
+    }
+    void BSTree::combine(const BSTree& other) {
+        combineRecurs(other.root);
+    }
+    void BSTree::combine(const BSTree* trees, int n) {
+        for (int i = 0;i < n;i++) {
+            combine(trees[i]);
+        }
+    }
+    
+    //деструктор
+    BSTree::~BSTree() {
+        clear();
+    }
+    
+}
