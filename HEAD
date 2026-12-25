@@ -1,0 +1,45 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+
+
+#pragma once
+namespace Trees {
+    struct Node {
+        int data;
+        Node* left;
+        Node* right;
+    };
+
+    class BSTree {
+    private:
+        Node* root;
+        void preorderRecurs(Node* node);//кореньлевоправо
+        void inorderRecurs(Node* node);//левокореньправо
+        void postorderRecurs(Node* node);//левоправокорень
+        void clearRecurs(Node* node);//очистка
+        Node* removeRecurs(Node* node, int value);//удаление
+        Node* copyRecurs(Node* node);//копирование
+        void combineRecurs(Node* node);//объедиение
+        void printTree(Node* node, std::ostream& out,int depth,char s) const;//для вывовда 
+        void saveRecurs(Node* node, std::ofstream& fout) const;//для сохранения в файла
+    public:
+        BSTree();
+        void saveTofile(const std::string& filename) const;//сохранение в файл
+        BSTree(const BSTree& other);//конструктор копирования
+        BSTree& operator=(const BSTree& other);//перегрузка присваивани
+        BSTree(BSTree&& other);//конструктор перемещения
+        void combine(const BSTree& other);//обьедиенние двух деревьев
+        void combine(const BSTree* trees, int n);//объедиение n деревьев через массив
+        void insert(int value);//добавление элемента
+        bool search(int value);//поиск элемента
+        void preorder();//обход корень-лево-право
+        void inorder();//обход лево-корень-право
+        void postorder();//обход лево-право-корень
+        void clear();//очистка дерева
+        void remove(int value);//удаление элемента
+        void loadFromFile(const std::string& filename);//загрузка из файла
+        friend std::ostream& operator<<(std::ostream& out, const BSTree& tree);//перегрузка <<
+        ~BSTree();
+    };
+}
