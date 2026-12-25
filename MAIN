@@ -1,0 +1,183 @@
+#include <iostream>
+#include <clocale>
+#include "BStree.h"
+#include <string>
+#include <utility>
+
+using namespace std;
+using namespace Trees;
+int main() {
+    BSTree tree;
+    setlocale(LC_ALL, "Russian");
+    cout << "======================" << endl;
+    cout << "БИНАРНОЕ ДЕРЕВО ПОИСКА" << endl;
+    cout << "======================" << endl;
+    cout << endl;
+    cout << endl;
+    
+    while (true) {
+        cout << "======================" << endl;
+        cout << "ОПЕРАЦИЯ С ДЕРЕВОМ:" << endl;
+        cout << "1 - Добавить элемент" << endl;
+        cout << "2 - Удалить элемент" << endl;
+        cout << "3 - Найти элемент" << endl;
+        cout << "4 - Очистить дерево" << endl;
+        cout << endl;
+        cout << "ВЫВОД ДЕРЕВА:" << endl;
+        cout << "5 - Вывести дерево" << endl;
+        cout << "6 - Вывести дерево обходом корень-лево-право" << endl;
+        cout << "7 - Вывести дерево обходом лево-корень-право" << endl;
+        cout << "8 - Вывести дерево обходом лево-право-корень" << endl;
+        cout << endl;
+        cout << "РАБОТА С ФАЙЛАМИ:" << endl;
+        cout << "9 - Сохранить дерево в файл" << endl;
+        cout << "10 - Загрузить дерево из файла" << endl;
+        cout << endl;
+        cout << "ДОПОЛНИТЕЛЬНЫЕ ОПЕРАЦИИ:" << endl;
+        cout << "11 - Копирование дерева" << endl;
+        cout << "12 - Перемещение дерева" << endl;
+        cout << "13 - Объединение двух деревьев"<< endl;
+        cout << "14 - Объединение n деревьев" << endl;
+        cout << endl;
+        cout << "0 - ВЫХОД" << endl;
+        cout << "======================" << endl;
+        cout << "Выберите команду: ";
+
+        int n;
+        cin >> n;
+        if(!cin){
+            cout << "НЕВЕРНАЯ КОМАНДА!" << endl;
+            cin.clear();
+            while (cin.get() != '\n') {
+            }
+            continue;
+        }
+        else if (n == 1) {
+            int val;
+            cout << "Введите элемент для добавления: ";
+            cin >> val;
+            tree.insert(val);
+        }
+        else if (n == 2) {
+            int val;
+            cout << "Введите элемент для удаления: ";
+            cin >> val;
+            tree.remove(val);
+        }
+        else if (n == 3) {
+            int val;
+            cout << "Введите элемент для поиска: ";
+            cin >> val;
+            if (tree.search(val)) {
+                cout << "Элемент найден!" << endl;
+            }
+            else {
+                cout << "Элемент не найден" << endl;
+            }
+        }
+        else if (n == 4) {
+            tree.clear();
+        }
+        else if (n == 5) {
+            cout << tree;
+        }
+        else if (n == 6) {
+            tree.preorder();
+            cout << endl;
+        }
+        else if (n == 7) {
+            tree.inorder();
+            cout << endl;
+        }
+        else if (n == 8) {
+            tree.postorder();
+            cout << endl;
+        }
+        else if (n == 9) {
+            string filename;
+            cout << "Введите название файла: " << endl;
+            cin >> filename;
+            tree.saveTofile(filename);
+        }
+        else if (n == 10) {
+            string filename;
+            cout << "Введите название файла: " << endl;
+            cin >> filename;
+            tree.loadFromFile(filename);
+        }
+        else if (n == 11) {
+            BSTree copytree(tree);
+            cout << "Исходное дерево:" << endl;
+            cout << tree << endl;
+            cout << "Копия дерева:" << endl;
+            cout << copytree << endl;
+        }
+        else if (n == 12) {
+            BSTree movetree(move(tree));
+            cout << "Исходное дерево:" << endl;
+            cout << tree << endl;
+            cout << "Перемещенное дерево:" << endl;
+            cout << movetree << endl;
+            tree = movetree;
+        }
+        else if (n == 13) {
+            BSTree combtree;
+            cout << "Сколько элементов вы хотите добавить новому дереву для объединения?" << endl;
+            int co;
+            cin >> co;
+            int valu;
+            for (int i = 0;i < co; i++) {
+                cout << "Введите элемент";
+                cin >> valu;
+                combtree.insert(valu);
+            }
+            cout << "Исходное дерево:" << endl;
+            cout << tree << endl;
+            cout << "Копия дерева:" << endl;
+            cout << combtree << endl;
+            cout << "Объединеное дерево:" << endl;
+            tree.combine(combtree);
+            cout << tree << endl;
+            
+        }
+        else if (n == 14) {
+            cout << "Сколько деревьев вы хотите добавить новому дереву для объединения?" << endl;
+            int tco;
+            cin >> tco;
+            if (tco <= 0) {
+                continue;
+            }
+            BSTree* trees = new BSTree[tco];
+            for (int j=0;j < tco;j++) {
+                cout << "Сколько элементов вы хотите добавить" <<j+1<<"дереву для объединения ? " << endl;
+                int co;
+                cin >> co;
+                int valu;
+                for (int i = 0;i < co; i++) {
+                    cout << "Введите элемент";
+                    cin >> valu;
+                    trees[j].insert(valu);
+                }
+            }
+            cout << "Исходное дерево:" << endl;
+            cout << tree << endl;
+            cout << "Копия дерева:" << endl;
+            for (int k = 0;k < tco;k++) {
+                cout << trees[k] << endl;
+            }
+            cout << "Объединеное дерево:" << endl;
+            tree.combine(trees, tco);
+            cout << "Итоговое дерево:" << endl;
+            cout << tree << endl;
+            delete[] trees;
+        }
+        else if (n == 0) {
+            break;
+        }
+        else {
+            cout << "НЕВЕРНАЯ КОМАНДА" << endl;
+        }
+        
+    }
+    return 0;
+}
